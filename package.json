@@ -71,6 +71,10 @@
     "rimraf": "^6.1.6",
     "typescript": "^7.1.2"
   },
+  "overrides": {
+    "glob": "$glob",
+    "minimatch": "^11.0.22"
+  },
   "files": [
     "**/*.js",
     "**/*.d.ts",
