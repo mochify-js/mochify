@@ -1,5 +1,7 @@
 # Changes
 
+Release notes for newer versions are in [GitHub Releases](https://github.com/mochify-js/mochify/releases).
+
 ## 2.0.0
 
 - [`34454c6`](https://github.com/mochify-js/mochify/commit/34454c60f11a034860628d740dc9a940d2856c42)

@@ -13,48 +13,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    strategy:
-      matrix:
-        node-version: ['22.x', '24.x', '26.x']
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ matrix.node-version }}
-          check-latest: true
-          cache: 'npm'
-      - name: Install
-        run: npm ci
-      - name: Lint
-        if: matrix.node-version == '26.x'
-        run: npm run lint
-      - name: Types
-        if: matrix.node-version == '26.x'
-        run: node_modules/.bin/tsc
-      - name: Prettier
-        if: matrix.node-version == '26.x'
-        run: npm run prettier:check
-      - name: Types check
-        if: matrix.node-version == '26.x'
-        run: npm run types:check && npm run clean
-      - name: Build
-        if: matrix.node-version == '26.x'
-        run: npm run build
-      - name: Coverage
-        if: matrix.node-version == '26.x'
-        run: npm run coverage:check
-      - name: Test
-        if: matrix.node-version != '26.x' #coverage-check for 26.x already runs test:all
-        run: npm test
-      - name: Integration
-        if: matrix.node-version != '26.x' #coverage-check for 26.x already runs test:all
-        run: npm run test:integration
+    uses: ./.github/workflows/test.yml
 
   dependabot-automerge:
     needs: [build]
@@ -63,15 +22,34 @@ jobs:
       github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
-      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      # The commit this run tested. GitHub refuses the merge if the PR has a newer one.
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      TITLE: ${{ github.event.pull_request.title }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Automerge Dependabot PRs if all checks have passed
-        shell: bash
+      - name: Read the update type
+        id: update
+        uses: dependabot/fetch-metadata@v3
+      - name: Merge
         env:
-          GH_TOKEN: ${{ github.token }}
+          UPDATE_TYPE: ${{ steps.update.outputs.update-type }}
         run: |
-          gh pr merge --squash ${{ github.event.pull_request.number }}
+          # A major runtime update makes a major release.
+          if [[ "$UPDATE_TYPE" == "version-update:semver-major" && "$TITLE" == "fix(deps): "* ]]; then
+            TITLE="fix(deps)!: ${TITLE#"fix(deps): "}"
+          fi
+          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA" --subject "$TITLE (#$PR)"
+      # GitHub disables the schedule in release.yml if the repo has no activity for 60 days.
+      - name: Keep the release schedule enabled
+        run: |
+          state=$(gh api "repos/$GH_REPO/actions/workflows/release.yml" --jq .state)
+          # Leave the schedule off if a person disabled it.
+          if [[ "$state" == "disabled_inactivity" ]]; then
+            gh workflow enable release.yml
+          fi

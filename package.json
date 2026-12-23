@@ -1,8 +1,12 @@
 {
   "name": "@mochify/mochify",
-  "version": "2.0.0",
+  "version": "0.0.0-development",
   "description": "Run mocha tests in headless browsers",
   "homepage": "https://github.com/mochify-js/mochify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mochify-js/mochify.git"
+  },
   "main": "index.js",
   "scripts": {
     "lint": "eslint .",
@@ -17,9 +21,6 @@
     "clean": "rimraf --glob '!(node_modules)/**/*.d.ts' '*.d.ts' coverage",
     "prepack": "npm run clean && npm run build",
     "postpack": "npm run clean",
-    "preversion": "npm run lint && npm run prettier:check && npm run types:check && tsc && npm run coverage:check",
-    "version": "changes --commits --footer",
-    "postversion": "git push --follow-tags && npm publish",
     "prettier:check": "prettier --check '**/*.{js,json,md}'",
     "prettier:write": "prettier --write '**/*.{js,json,md}'",
     "prepare": "husky"
@@ -56,7 +57,6 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@sinonjs/referee-sinon": "^12.0.1",
-    "@studio/changes": "^3.0.0",
     "@studio/eslint-config": "^9.0.1",
     "@studio/related-tests": "^0.2.0",
     "@types/mocha": "^10.0.10",

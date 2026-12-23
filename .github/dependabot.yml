@@ -1,27 +1,44 @@
 version: 2
 updates:
-  # Dependency updates monthly
+  # Every Monday: runtime dependencies
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
+      interval: "weekly"
+      day: "monday"
+    allow:
+      - dependency-type: "production"
+    versioning-strategy: "increase"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "fix"
+      prefix-development: "chore"
+      include: "scope"
+
+  # Monthly: dev dependencies
+  - package-ecosystem: "npm"
+    directory: "/"
+    # Dependabot needs this line to accept a second npm entry for the same directory.
+    target-branch: "main"
+    schedule:
       interval: "monthly"
-      day: "wednesday"
-      time: "00:00"  # UTC
+    allow:
+      - dependency-type: "development"
+    groups:
+      dev-dependencies:
+        update-types: ["minor", "patch"]
     versioning-strategy: "increase"
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore"
       include: "scope"
 
-  # GitHub Actions updates quarterly
+  # Monthly: GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "quarterly"
-      day: "wednesday"
-      time: "01:00"
+      interval: "monthly"
     open-pull-requests-limit: 10
-
     commit-message:
       prefix: "chore"
       include: "scope"

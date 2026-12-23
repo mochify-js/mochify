@@ -1,4 +1,4 @@
 echo 'Checking commit message format (Conventional Commits: https://www.conventionalcommits.org)'
-echo 'Reminder: mark a breaking change with ! in the title or a "BREAKING CHANGE: " footer'
+echo 'Reminder: mark a breaking change with ! in the commit message and in the PR title, like "feat!: drop Node.js 22", and add a "BREAKING CHANGE: " footer that says what breaks'
 echo 'For work in progress, a short message like "fix: wip" or "feat: wip new reporter option" can work'
 node_modules/.bin/commitlint --edit "$1"
